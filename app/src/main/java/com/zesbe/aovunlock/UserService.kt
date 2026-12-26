@@ -56,4 +56,8 @@ class UserService : IUserService.Stub() {
             "ERR: ${e.message}"
         }
     }
+
+    override fun readFile(path: String): ByteArray {
+        return File(path).readBytes()
+    }
 }

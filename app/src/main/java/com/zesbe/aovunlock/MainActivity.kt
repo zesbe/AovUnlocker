@@ -11,7 +11,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import rikka.shizuku.Shizuku
 import java.io.ByteArrayOutputStream
-import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipInputStream
@@ -183,10 +182,15 @@ class MainActivity : AppCompatActivity() {
                 var skip = 0
                 for (rel in FILES) {
                     val name = rel.substringAfterLast('/')
-                    val src = File(backupDir, name)
-                    if (!src.exists()) { log("  ? $name: tidak ada backup"); skip++; continue }
-                    val r = userService!!.saveFile("$dest/$rel", src.readBytes())
-                    if (r == "OK") { ok++; log("  ↺ $name") } else { log("  ✗ $name: $r") }
+                    val r = try {
+                        val bytes = userService!!.readFile("$backupDir/$name")
+                        userService!!.saveFile("$dest/$rel", bytes)
+                    } catch (e: Exception) {
+                        "ERR: ${e.message}"
+                    }
+                    if (r == "OK") { ok++; log("  ↺ $name") }
+                    else if (r.startsWith("ERR")) { log("  ✗ $name: $r") }
+                    else { log("  ? $name: $r"); skip++ }
                 }
                 log("Restore: $ok dipulihkan, $skip tanpa backup.")
             } catch (e: Exception) {
