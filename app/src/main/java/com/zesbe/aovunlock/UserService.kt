@@ -47,7 +47,10 @@ class UserService : IUserService.Stub() {
             if (!src.exists()) return "SKIP"
             val dir = File(backupDir)
             if (!dir.exists()) dir.mkdirs()
-            src.copyTo(File(dir, src.name), overwrite = true)
+            val dst = File(dir, src.name)
+            // jangan timpa backup yang sudah ada — biarkan backup kondisi bersih tetap utuh
+            if (dst.exists()) return "SKIP"
+            src.copyTo(dst, overwrite = false)
             "OK"
         } catch (e: Exception) {
             "ERR: ${e.message}"

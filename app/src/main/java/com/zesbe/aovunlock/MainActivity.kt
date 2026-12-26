@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import rikka.shizuku.Shizuku
 import java.io.ByteArrayOutputStream
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.zip.ZipInputStream
@@ -30,10 +31,11 @@ class MainActivity : AppCompatActivity() {
     )
 
     private var userService: IUserService? = null
+    private var gameVersion: String? = null
     private val SHIZUKU_CODE = 1000
 
     private lateinit var txtShizuku: TextView
-    private lateinit var txtStatus: TextView
+    private lateinit var txtGame: TextView
     private lateinit var txtLog: TextView
     private lateinit var btnUnlock: Button
     private lateinit var btnRestore: Button
@@ -41,7 +43,10 @@ class MainActivity : AppCompatActivity() {
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
             userService = IUserService.Stub.asInterface(binder)
-            runOnUiThread { addLog("Shizuku service tersambung.") }
+            runOnUiThread {
+                addLog("Shizuku service tersambung.")
+                refreshGameVersion()
+            }
         }
         override fun onServiceDisconnected(name: ComponentName?) {
             userService = null
@@ -67,7 +72,7 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         txtShizuku = findViewById(R.id.txtShizuku)
-        txtStatus = findViewById(R.id.txtStatus)
+        txtGame = findViewById(R.id.txtGame)
         txtLog = findViewById(R.id.txtLog)
         btnUnlock = findViewById(R.id.btnUnlock)
         btnRestore = findViewById(R.id.btnRestore)
@@ -85,15 +90,18 @@ class MainActivity : AppCompatActivity() {
     private fun updateShizukuUI() {
         when {
             !Shizuku.pingBinder() -> {
-                txtShizuku.text = "Shizuku tidak aktif. Jalankan Shizuku dulu."
+                txtShizuku.text = "● Shizuku tidak aktif"
+                txtShizuku.setTextColor(0xFFEF4444.toInt())
                 btnUnlock.isEnabled = false
             }
             Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED -> {
-                txtShizuku.text = "Ketuk UNLOCK untuk memberi izin Shizuku."
+                txtShizuku.text = "● Ketuk UNLOCK untuk izin Shizuku"
+                txtShizuku.setTextColor(0xFFF59E0B.toInt())
                 btnUnlock.isEnabled = true
             }
             else -> {
-                txtShizuku.text = "Shizuku siap."
+                txtShizuku.text = "● Shizuku siap"
+                txtShizuku.setTextColor(0xFF22C55E.toInt())
                 btnUnlock.isEnabled = true
             }
         }
@@ -102,6 +110,21 @@ class MainActivity : AppCompatActivity() {
     private fun bindService() {
         try { Shizuku.bindUserService(userServiceArgs, connection) }
         catch (e: Exception) { addLog("bind gagal: ${e.message}") }
+    }
+
+    private fun refreshGameVersion() {
+        try {
+            gameVersion = userService?.findLatestVersion(BASE)
+            if (gameVersion != null) {
+                txtGame.text = "AoV terdeteksi: versi $gameVersion"
+                txtGame.setTextColor(0xFF22C55E.toInt())
+            } else {
+                txtGame.text = "AoV tidak terdeteksi (belum install / belum pernah main)"
+                txtGame.setTextColor(0xFFF59E0B.toInt())
+            }
+        } catch (e: Exception) {
+            txtGame.text = "Gagal deteksi AoV"
+        }
     }
 
     private fun onUnlock() {
@@ -118,16 +141,16 @@ class MainActivity : AppCompatActivity() {
     private fun doUnlock() {
         try {
             val hex = deviceHex()
-            log("Device hex: $hex")
+            log("Perangkat: ${Build.MANUFACTURER} ${Build.MODEL}")
 
             log("Mengunduh patch…")
             val zipBytes = download("https://dnturbo.io.vn/dnturbo/aov/tool/ModFPS.php?DEVICE=$hex&LIMIT=16")
             log("Patch ${zipBytes.size} byte, mengekstrak…")
-            val extracted = unzip(zipBytes)  // nama -> bytes
+            val extracted = unzip(zipBytes)
 
             val ver = userService!!.findLatestVersion(BASE)
             if (ver == null) { log("Folder versi tidak ditemukan!"); return }
-            log("Versi: $ver")
+            gameVersion = ver
             val dest = "$BASE/$ver"
             val backupDir = "/sdcard/cccodroid/aov-backup/$ver"
 
@@ -135,12 +158,12 @@ class MainActivity : AppCompatActivity() {
             for (rel in FILES) {
                 val name = rel.substringAfterLast('/')
                 val bytes = extracted[name] ?: continue
-                userService!!.backupFile("$dest/$rel", backupDir)
+                val b = userService!!.backupFile("$dest/$rel", backupDir)
                 val r = userService!!.saveFile("$dest/$rel", bytes)
                 if (r == "OK") { ok++; log("  ✓ $name") } else { log("  ✗ $name: $r") }
             }
             log("Selesai: $ok/${FILES.size} berkas terpasang.")
-            log("Buka game → Settings → Display → pilih FPS tertinggi.")
+            log("Buka AoV → Settings → Display → pilih FPS tertinggi.")
         } catch (e: Exception) {
             log("Gagal: ${e.message}")
         } finally {
@@ -156,15 +179,16 @@ class MainActivity : AppCompatActivity() {
                 val ver = userService!!.findLatestVersion(BASE) ?: return@Thread
                 val dest = "$BASE/$ver"
                 val backupDir = "/sdcard/cccodroid/aov-backup/$ver"
+                var ok = 0
+                var skip = 0
                 for (rel in FILES) {
                     val name = rel.substringAfterLast('/')
-                    val r = userService!!.saveFile(
-                        "$dest/$rel",
-                        java.io.File(backupDir, name).readBytes()
-                    )
-                    log(if (r == "OK") "  ↺ $name" else "  ✗ $name: $r")
+                    val src = File(backupDir, name)
+                    if (!src.exists()) { log("  ? $name: tidak ada backup"); skip++; continue }
+                    val r = userService!!.saveFile("$dest/$rel", src.readBytes())
+                    if (r == "OK") { ok++; log("  ↺ $name") } else { log("  ✗ $name: $r") }
                 }
-                log("Restore selesai.")
+                log("Restore: $ok dipulihkan, $skip tanpa backup.")
             } catch (e: Exception) {
                 log("Restore gagal: ${e.message}")
             } finally {

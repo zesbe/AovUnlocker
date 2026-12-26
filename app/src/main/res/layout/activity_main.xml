@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="#0B1220">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -10,42 +12,104 @@
         android:padding="20dp">
 
         <TextView
-            android:id="@+id/txtShizuku"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Shizuku: …"
-            android:textSize="16sp" />
+            android:text="AOV 120 FPS Unlocker"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/txtStatus"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Arena of Valor 120 FPS Unlocker (Indonesia)"
-            android:textSize="14sp" />
+            android:layout_marginTop="2dp"
+            android:text="Arena of Valor (Indonesia) • tanpa root"
+            android:textColor="#94A3B8"
+            android:textSize="13sp" />
+
+        <!-- kartu status -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            app:cardBackgroundColor="#1E293B"
+            app:cardCornerRadius="14dp"
+            app:cardElevation="0dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/txtShizuku"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="● Memeriksa Shizuku…"
+                    android:textColor="#94A3B8"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/txtGame"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="AoV: …"
+                    android:textColor="#94A3B8"
+                    android:textSize="15sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <Button
             android:id="@+id/btnUnlock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="UNLOCK 120 FPS" />
+            android:layout_marginTop="20dp"
+            android:text="UNLOCK 120 FPS"
+            android:textColor="#0B1220"
+            android:textStyle="bold"
+            android:textSize="16sp"
+            app:backgroundTint="#FBBF24" />
 
         <Button
             android:id="@+id/btnRestore"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="RESTORE (kembalikan asli)" />
+            android:layout_marginTop="10dp"
+            android:text="RESTORE (kembalikan asli)"
+            android:textColor="#FFFFFF"
+            app:backgroundTint="#334155" />
 
-        <TextView
-            android:id="@+id/txtLog"
+        <!-- log -->
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:fontFamily="monospace"
-            android:textSize="12sp"
-            android:text="Log akan tampil di sini…" />
+            app:cardBackgroundColor="#0F172A"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp">
+
+            <TextView
+                android:id="@+id/txtLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="14dp"
+                android:fontFamily="monospace"
+                android:text="Log akan tampil di sini…"
+                android:textColor="#7DD3FC"
+                android:textSize="12sp"
+                android:textIsSelectable="true" />
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="Gunakan dengan risiko sendiri — melanggar ToS Garena"
+            android:textColor="#64748B"
+            android:textSize="11sp" />
 
     </LinearLayout>
 </ScrollView>
